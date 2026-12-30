@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input System &amp; UI Doctor for Unity — Offline Documentation &amp; 18-Rule Reference</title>
+<style>
+:root{--bg:#0b0f17;--panel:#131a26;--panel2:#1b2434;--border:#2b364a;--text:#e6edf3;--muted:#94a3b8;--accent:#38bdf8;--ok:#34d399;--warn:#fbbf24;--err:#f87171;}
+*{box-sizing:border-box;}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.6;}
+.wrap{max-width:1220px;margin:0 auto;padding:32px 24px 72px;}
+header{border-bottom:1px solid var(--border);padding-bottom:22px;margin-bottom:26px;}
+h1{margin:0;font-size:28px;letter-spacing:-0.4px;}
+.tag{display:inline-block;background:rgba(56,189,248,.14);color:var(--accent);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600;margin-right:8px;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin-bottom:22px;}
+h2{margin:0 0 12px;font-size:19px;color:#f8fafc;}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+input[type=search],select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-size:14px;min-width:240px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;}
+th{background:var(--panel2);color:var(--muted);font-weight:600;}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;}
+pre{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;}
+.sev-Error{color:var(--err);font-weight:700;}.sev-Warning{color:var(--warn);font-weight:700;}.sev-Info{color:var(--accent);font-weight:700;}
+.fix{display:inline-block;background:rgba(52,211,153,.14);color:var(--ok);border:1px solid rgba(52,211,153,.35);border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:600;}
+a{color:var(--accent);text-decoration:none;}a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div style="margin-bottom:10px;">
+    <span class="tag">com.sealtools.input-ui-doctor v1.0.0</span>
+    <span class="tag">Pure Editor-Only &middot; Zero DLL</span>
+    <span class="tag">Unity 2021.3 LTS &ndash; Unity 6</span>
+  </div>
+  <h1>Input System &amp; UI Doctor for Unity</h1>
+  <p style="color:var(--muted);margin:8px 0 0;">Static Auditor, Device Glyph Coverage Matrix, Navigation Graph Verifier &amp; Deterministic Auto-Fixer for <code>.inputactions</code>, UGUI/TMP <code>.prefab</code>/<code>.unity</code>, and UI Toolkit <code>.uxml</code>. Online portal: <a href="https://richdaddycruise.github.io/unity-input-ui-doctor-docs/">https://richdaddycruise.github.io/unity-input-ui-doctor-docs/</a></p>
+<nav style="display:flex;gap:18px;margin-top:14px;font-size:14px;font-weight:600;"><a href="./index.html">Overview &amp; Quick Start</a><a href="./rules.html">18 Rules &amp; 5 Auto-Fixes</a><a href="./changelog.html">Changelog (v1.0.0)</a><a href="./LICENSE">License</a></nav></header>
+
+<div class="card">
+  <h2>Quick Start &amp; Headless CI Batch Runner</h2>
+  <p>In the Unity Editor, open <strong>Window &gt; Seal Tools &gt; Input System &amp; UI Doctor</strong> to access the 3-tab auditing workspace (<em>Audit &amp; Auto-Fix</em>, <em>Action &amp; Glyph Matrix</em>, and <em>UI Navigation &amp; Focus</em>). For automated CI pipelines, invoke:</p>
+<pre>Unity.exe -batchmode -nographics -quit -projectPath . \
+  -executeMethod SealTools.InputUIDoctor.Editor.InputUIBatchRunner.RunFromCommandLine \
+  -iudProfile ConsoleParity -iudFailOn Error \
+  -iudHtmlOut Reports/Audit.html -iudJsonOut Reports/Audit.json -iudSarifOut Reports/Audit.sarif</pre>
+</div>
+
+<div class="card">
+  <h2>Searchable 18-Rule Catalog (UIU-001 &ndash; UIU-018)</h2>
+  <div class="toolbar">
+    <input type="search" id="ruleSearch" placeholder="Search rule ID, keyword, fix..." oninput="filterRules()">
+    <select id="catFilter" onchange="filterRules()">
+      <option value="ALL">All Domains (18)</option>
+      <option value="InputSystem">Input System (.inputactions) (7)</option>
+      <option value="UguiAndTmp">UGUI &amp; TextMeshPro (.prefab/.unity) (7)</option>
+      <option value="UiToolkit">UI Toolkit (.uxml) (4)</option>
+    </select>
+  </div>
+  <table id="rulesTable">
+    <thead>
+      <tr><th>Rule ID</th><th>Domain</th><th>Severity</th><th>Title &amp; Diagnostic Summary</th><th>Auto-Fix</th></tr>
+    </thead>
+    <tbody>
+      <tr data-cat="InputSystem" id="UIU-001"><td><code>UIU-001</code></td><td>Input System</td><td class="sev-Error">Error</td><td><strong>Duplicate Action Binding Conflict</strong><br>Detects multiple actions in the same ActionMap sharing an identical normalized binding path within overlapping ControlSchemes.</td><td>&mdash;</td></tr>
+      <tr data-cat="InputSystem" id="UIU-002"><td><code>UIU-002</code></td><td>Input System</td><td class="sev-Warning">Warning</td><td><strong>Missing Gamepad Binding Parity</strong><br>Flags gameplay actions that define Keyboard/Mouse controls without any corresponding Gamepad binding (escalates to Error in <code>ConsoleParity</code>/<code>Strict</code>).</td><td>&mdash;</td></tr>
+      <tr data-cat="InputSystem" id="UIU-003"><td><code>UIU-003</code></td><td>Input System</td><td class="sev-Warning">Warning</td><td><strong>Orphaned ControlScheme Group Reference</strong><br>Detects binding <code>groups</code> tokens that reference undeclared ControlSchemes.</td><td><span class="fix">FIX-003</span></td></tr>
+      <tr data-cat="InputSystem" id="UIU-004"><td><code>UIU-004</code></td><td>Input System</td><td class="sev-Warning">Warning</td><td><strong>Empty Unbound Action</strong><br>Detects actions declared inside an ActionMap with zero bindings referencing them.</td><td><span class="fix">FIX-005</span></td></tr>
+      <tr data-cat="InputSystem" id="UIU-005"><td><code>UIU-005</code></td><td>Input System</td><td class="sev-Error">Error</td><td><strong>Incomplete Composite Binding</strong><br>Verifies required composite parts for <code>2DVector</code>, <code>Dpad</code>, <code>1DAxis</code>, <code>3DVector</code>, <code>OneModifier</code>, and <code>TwoModifiers</code>, plus orphaned composite parts.</td><td>&mdash;</td></tr>
+      <tr data-cat="InputSystem" id="UIU-006"><td><code>UIU-006</code></td><td>Input System</td><td class="sev-Error">Error</td><td><strong>Invalid or Empty Binding Path</strong><br>Detects empty, whitespace-containing, or malformed <code>&lt;Device&gt;/control</code> paths on leaf bindings.</td><td>&mdash;</td></tr>
+      <tr data-cat="InputSystem" id="UIU-007"><td><code>UIU-007</code></td><td>Input System</td><td class="sev-Error">Error</td><td><strong>Duplicate Action/Map IDs or Missing UI Map Actions</strong><br>Detects GUID collisions across maps/actions/bindings or missing <code>Navigate</code>, <code>Submit</code>, and <code>Cancel</code> actions in the <code>UI</code> map.</td><td>&mdash;</td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-008"><td><code>UIU-008</code></td><td>UGUI &amp; TMP</td><td class="sev-Warning">Warning</td><td><strong>Wasteful RaycastTarget on Non-Interactive Graphic</strong><br>Flags <code>Image</code>, <code>RawImage</code>, <code>Text</code>, and <code>TextMeshProUGUI</code> components with <code>m_RaycastTarget: 1</code> that have no Selectable/pointer handler and are not referenced as target/fill/handle graphics.</td><td><span class="fix">FIX-001</span></td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-009"><td><code>UIU-009</code></td><td>UGUI &amp; TMP</td><td class="sev-Error">Error</td><td><strong>Canvas Missing GraphicRaycaster With Interactables</strong><br>Flags root or nested <code>Canvas</code> components that contain interactive controls in their domain without a <code>GraphicRaycaster</code>.</td><td>&mdash;</td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-010"><td><code>UIU-010</code></td><td>UGUI &amp; TMP</td><td class="sev-Error">Error</td><td><strong>EventSystem Missing or Legacy Input Module Mismatch</strong><br>Detects UI scenes without an active <code>EventSystem</code> or legacy <code>StandaloneInputModule</code> paired with <code>.inputactions</code>.</td><td>&mdash;</td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-011"><td><code>UIU-011</code></td><td>UGUI &amp; TMP</td><td class="sev-Error">Error</td><td><strong>Explicit Selectable Navigation Dead-End or Broken Target</strong><br>Detects <code>m_Mode: 4</code> explicit navigation with self-referencing links, missing/disabled targets, or all-null directional focus traps.</td><td><span class="fix">FIX-002</span></td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-012"><td><code>UIU-012</code></td><td>UGUI &amp; TMP</td><td class="sev-Warning">Warning</td><td><strong>Disabled Interactable Root Blocking Focus Chain</strong><br>Flags active <code>CanvasGroup</code> components with <code>m_Interactable: 0</code> over active child Selectables.</td><td>&mdash;</td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-013"><td><code>UIU-013</code></td><td>UGUI &amp; TMP</td><td class="sev-Warning">Warning</td><td><strong>Missing CanvasScaler or Constant Pixel Scaling</strong><br>Flags root Screen-Space Canvases lacking a <code>CanvasScaler</code> or using <code>Constant Pixel Size</code> (<code>m_UiScaleMode: 0</code>).</td><td>&mdash;</td></tr>
+      <tr data-cat="UguiAndTmp" id="UIU-014"><td><code>UIU-014</code></td><td>UGUI &amp; TMP</td><td class="sev-Info">Info</td><td><strong>Nested Canvas Override Sorting or Unclipped TMP Overflow</strong><br>Highlights unnecessary nested <code>m_OverrideSorting: 1</code> batch splits and unwrapped <code>TMP_Text</code> Overflow labels.</td><td>&mdash;</td></tr>
+      <tr data-cat="UiToolkit" id="UIU-015"><td><code>UIU-015</code></td><td>UI Toolkit</td><td class="sev-Error">Error</td><td><strong>Duplicate or Missing Element Name in UXML</strong><br>Detects colliding <code>name="..."</code> attributes that shadow <code>UQuery</code> lookups, or unnamed interactive controls.</td><td><span class="fix">FIX-004</span></td></tr>
+      <tr data-cat="UiToolkit" id="UIU-016"><td><code>UIU-016</code></td><td>UI Toolkit</td><td class="sev-Warning">Warning</td><td><strong>Non-Focusable Interactive or Custom Control in UXML</strong><br>Flags interactive controls with <code>focusable="false"</code> or custom clickable elements omitting <code>focusable="true"</code>.</td><td>&mdash;</td></tr>
+      <tr data-cat="UiToolkit" id="UIU-017"><td><code>UIU-017</code></td><td>UI Toolkit</td><td class="sev-Warning">Warning</td><td><strong>Missing or Duplicate Positive TabIndex Anomaly</strong><br>Detects duplicate positive <code>tabindex</code> integers, partial <code>tabindex</code> coverage, and negative <code>tabindex</code> traps.</td><td><span class="fix">FIX-004</span></td></tr>
+      <tr data-cat="UiToolkit" id="UIU-018"><td><code>UIU-018</code></td><td>UI Toolkit</td><td class="sev-Info">Info</td><td><strong>Inline Style Bloat or Hardcoded Untranslated Text</strong><br>Detects heavy inline <code>style="..."</code> declarations (3+ properties) and strict unlocalized display strings.</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>5 Deterministic Line-Safe Auto-Fixes (FIX-001 &ndash; FIX-005)</h2>
+  <table>
+    <thead><tr><th>Auto-Fix ID</th><th>Target Rule(s)</th><th>Asset Format</th><th>Deterministic Patch Behavior</th></tr></thead>
+    <tbody>
+      <tr id="FIX-001"><td><span class="fix">FIX-001</span></td><td><code>UIU-008</code></td><td><code>.prefab</code> / <code>.unity</code> YAML</td><td>Patches <code>m_RaycastTarget: 1 &rarr; 0</code> strictly within non-interactive decorative UGUI/TMP component YAML blocks while preserving <code>Selectable.targetGraphic</code>, <code>Slider.fillRect/handleRect</code>, and <code>Toggle.graphic</code>.</td></tr>
+      <tr id="FIX-002"><td><span class="fix">FIX-002</span></td><td><code>UIU-011</code></td><td><code>.prefab</code> / <code>.unity</code> YAML</td><td>Clears self-referencing explicit <code>m_SelectOnUp/Down/Left/Right</code> links and recovers all-null explicit dead-end Selectables to <code>Automatic</code> (<code>m_Mode: 3</code>).</td></tr>
+      <tr id="FIX-003"><td><span class="fix">FIX-003</span></td><td><code>UIU-003</code></td><td><code>.inputactions</code> JSON</td><td>Prunes or normalizes orphaned <code>controlScheme</code> group tags on input bindings using declared ControlSchemes and device path matching.</td></tr>
+      <tr id="FIX-004"><td><span class="fix">FIX-004</span></td><td><code>UIU-015</code>, <code>UIU-017</code></td><td><code>.uxml</code> XML</td><td>Deduplicates colliding <code>name</code> attributes (<code>-2</code>, <code>-3</code>) and assigns sequential unique <code>tabindex</code> integers across focusable interactive controls.</td></tr>
+      <tr id="FIX-005"><td><span class="fix">FIX-005</span></td><td><code>UIU-004</code></td><td><code>.inputactions</code> JSON</td><td>Removes empty unbound action stubs from ActionMap <code>actions</code> arrays cleanly.</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+<script>
+function filterRules(){
+  var q=(document.getElementById('ruleSearch').value||'').toLowerCase();
+  var c=document.getElementById('catFilter').value;
+  var rows=document.querySelectorAll('#rulesTable tbody tr');
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    var okC=(c==='ALL'||r.getAttribute('data-cat')===c);
+    var okQ=(!q||r.textContent.toLowerCase().indexOf(q)>=0);
+    r.style.display=(okC&&okQ)?'':'none';
+  }
+}
+</script>
+</body>
+</html>

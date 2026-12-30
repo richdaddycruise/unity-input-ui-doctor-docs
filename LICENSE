@@ -1,0 +1,25 @@
+# Seal Tools Commercial Package License
+
+Copyright (c) 2026 Seal Tools. All rights reserved.
+
+**Product:** Input System & UI Doctor for Unity (`com.sealtools.input-ui-doctor`)
+
+## 1. Grant of License
+
+When purchased through the **Unity Asset Store**, use of this package is governed by the standard **Unity Asset Store End User License Agreement (EULA)** (Extension Asset terms — one seat license per Editor user).
+
+When licensed directly from **Seal Tools**:
+- **Personal / Indie Seat (`$34.99`):** Grants one (1) named developer the right to install and use this Editor-only package in unlimited commercial and non-commercial Unity projects.
+- **Studio Pro License (`$129.99`):** Grants an organization (including CI/CD build agents) the right to install and run this Editor-only package across internal development workstations and automated headless build pipelines within a single studio entity.
+
+## 2. Zero Runtime Redistribution Burden
+
+This package is strictly `Editor-Only` (`"includePlatforms": ["Editor"]`). None of its assemblies are compiled into shipped player builds, and your shipped games carry zero runtime attribution or royalty obligations.
+
+## 3. Restrictions
+
+You may not resell, redistribute, sublicense, or publish the source code or packaged archives of **Input System & UI Doctor for Unity** as a standalone asset, competing developer tool, or public repository.
+
+## 4. Warranty Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
